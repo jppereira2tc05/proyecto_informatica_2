@@ -17,6 +17,11 @@ SistemaDomotica::SistemaDomotica(uint8_t btnArmar, uint8_t pir, uint8_t buzzer, 
   estadoActual = ESTADO_DESARMADO;
   estadoAnteriorBotonArmar = HIGH;
   ultimoTiempoEnvio = 0;
+
+  mediaMovilPIR = 0.0f;
+  for (uint8_t i = 0; i < TAM_VENTANA_PIR; i++) {
+    historialPIR[i] = 0.0f;
+  }
 }
 
 // Inicialización de pines (equivalente al setup)
@@ -38,6 +43,11 @@ void SistemaDomotica::inicializar() {
   digitalWrite(pinLedG, HIGH);
   digitalWrite(pinLedB, LOW);
   digitalWrite(pinBuzzer, LOW);
+
+  mediaMovilPIR = 0.0f;
+  for (uint8_t i = 0; i < TAM_VENTANA_PIR; i++) {
+    historialPIR[i] = 0.0f;
+  }
 }
 
 // Actualización lógica continua (máquina de estados)
@@ -87,6 +97,10 @@ void SistemaDomotica::actualizar() {
       break;
   }
 
+  // Actualización del filtro de media móvil para la señal/actividad del PIR
+  float muestraPIR = (digitalRead(pinPIR) == HIGH) ? 100.0f : 0.0f;
+  mediaMovilPIR = calcularMediaMovil(muestraPIR, historialPIR, TAM_VENTANA_PIR);
+
   // 3. Envío periódico de telemetría a Processing (cada 500ms)
   if (millis() - ultimoTiempoEnvio > 500) {
     enviarReporteSerial();
@@ -120,5 +134,30 @@ void SistemaDomotica::enviarReporteSerial() {
   Serial.print(",L3:");
   Serial.print(digitalRead(pinesLuminarias[2]));
   Serial.print(",L4:");
-  Serial.println(digitalRead(pinesLuminarias[3]));
+  Serial.print(digitalRead(pinesLuminarias[3]));
+  Serial.print(",PIR_AVG:");
+  Serial.println(mediaMovilPIR, 1);
+}
+
+// Método numérico: Filtro de Media Móvil discreto (ventana deslizante de tamaño N)
+float SistemaDomotica::calcularMediaMovil(float nuevaLectura, float *historial, uint8_t tamano) {
+  if (tamano == 0 || historial == nullptr) {
+    return nuevaLectura;
+  }
+
+  float suma = 0.0f;
+  for (uint8_t i = tamano - 1; i > 0; i--) {
+    historial[i] = historial[i - 1];
+  }
+  historial[0] = nuevaLectura;
+
+  for (uint8_t i = 0; i < tamano; i++) {
+    suma += historial[i];
+  }
+
+  return suma / static_cast<float>(tamano);
+}
+
+float SistemaDomotica::getMediaMovilPIR() const {
+  return mediaMovilPIR;
 }

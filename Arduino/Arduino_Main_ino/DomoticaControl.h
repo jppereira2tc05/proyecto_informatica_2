@@ -26,6 +26,11 @@ class SistemaDomotica {
     bool estadoAnteriorBotonArmar;
     unsigned long ultimoTiempoEnvio;
 
+    // Variables para cálculo numérico: Filtro de Media Móvil sobre sensor PIR
+    static const uint8_t TAM_VENTANA_PIR = 8;
+    float historialPIR[TAM_VENTANA_PIR];
+    float mediaMovilPIR;
+
   public:
     // Constructor
     SistemaDomotica(uint8_t btnArmar, uint8_t pir, uint8_t buzzer, uint8_t ledR, uint8_t ledG, uint8_t ledB, uint8_t lum1, uint8_t lum2, uint8_t lum3, uint8_t lum4);
@@ -40,6 +45,10 @@ class SistemaDomotica {
     // Consultas y reportes seriales
     EstadoSistema getEstadoActual();
     void enviarReporteSerial();
+
+    // Cálculo numérico (TP9): media móvil sobre muestras del PIR
+    float calcularMediaMovil(float nuevaLectura, float *historial, uint8_t tamano);
+    float getMediaMovilPIR() const;
 };
 
 #endif
