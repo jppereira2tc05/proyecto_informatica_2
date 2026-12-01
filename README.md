@@ -1,7 +1,7 @@
 # Trabajo Final - Informática II (UTN FRM)
 **Proyecto:** Sistema Domótico Inteligente con Arduino y Processing (MVP)
 
-[![Ver demostración del proyecto](docs/preview_domotica.png)](https://drive.google.com/file/d/1xmacLjfTozvnvgVvP9kfyiWurYevwkXk/view?usp=sharing)
+[![Ver demostración del proyecto](Docs/preview_domotica.png)](https://drive.google.com/file/d/1xmacLjfTozvnvgVvP9kfyiWurYevwkXk/view?usp=sharing)
 
 
 https://drive.google.com/file/d/1xmacLjfTozvnvgVvP9kfyiWurYevwkXk/view?usp=drivesdk
